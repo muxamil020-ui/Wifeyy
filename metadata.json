@@ -1,0 +1,6 @@
+{
+  "name": "Happy Birthday, Esha",
+  "description": "A romantic birthday surprise and keepsake letter celebrating a tradition since 2023.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
