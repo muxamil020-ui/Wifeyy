@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Heart, Sparkles } from 'lucide-react';
 import { audioEngine } from '../utils/audio';
 
@@ -15,22 +15,56 @@ export const OpeningCountdown: React.FC<OpeningCountdownProps> = ({
 }) => {
   const [isFlipping, setIsFlipping] = useState(false);
   const [showCelebrationText, setShowCelebrationText] = useState(false);
+  const timersRef = useRef<number[]>([]);
+  const completedRef = useRef(false);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => clearTimers();
+  }, []);
+
+  const proceed = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    clearTimers();
+    onComplete();
+  };
 
   const handleOpen = () => {
-    if (isFlipping) return;
+    if (isFlipping) {
+      if (showCelebrationText) {
+        proceed();
+      }
+      return;
+    }
+
     setIsFlipping(true);
     audioEngine.playSparkleChord();
     onTriggerBurst(50, 44, 'celebration');
 
-    window.setTimeout(() => {
-      setShowCelebrationText(true);
-      onTriggerBurst(32, 38, 'hearts');
-      onTriggerBurst(68, 38, 'hearts');
-    }, 620);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setShowCelebrationText(true);
+        onTriggerBurst(30, 38, 'hearts');
+        onTriggerBurst(70, 38, 'hearts');
+      }, 700)
+    );
 
-    window.setTimeout(() => {
-      onComplete();
-    }, 1950);
+    timersRef.current.push(
+      window.setTimeout(() => {
+        onTriggerBurst(50, 34, 'celebration');
+      }, 2400)
+    );
+
+    timersRef.current.push(
+      window.setTimeout(() => {
+        proceed();
+      }, 5000)
+    );
   };
 
   return (
@@ -206,10 +240,14 @@ export const OpeningCountdown: React.FC<OpeningCountdownProps> = ({
           <button
             type="button"
             onClick={handleOpen}
-            disabled={isFlipping}
+            disabled={isFlipping && !showCelebrationText}
             className="btn-romantic anim-glow-ring inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-3.5 font-sans text-sm font-medium tracking-wide whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E75480] disabled:opacity-80 sm:text-base"
           >
-            <span>Open a Little Birthday Surprise ♡</span>
+            <span>
+              {showCelebrationText
+                ? 'Continue to Your Surprise ♡'
+                : 'Open a Little Birthday Surprise ♡'}
+            </span>
           </button>
         </div>
       </div>
